@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>賃貸評価アプリ</title>
+
+<style>
+:root {
+  --main: #4f46e5;
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --text: #111827;
+  --sub: #6b7280;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  padding: 16px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+  color: var(--sub);
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.rating {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.stars {
+  display: flex;
+  gap: 6px;
+}
+
+.star {
+  font-size: 22px;
+  cursor: pointer;
+  color: #d1d5db;
+}
+
+.star.active {
+  color: #facc15;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  font-size: 16px;
+  background: var(--main);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+textarea {
+  width: 100%;
+  height: 180px;
+  border-radius: 14px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  font-size: 14px;
+  resize: none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🏠 賃貸評価</h1>
+
+<div class="card">
+  <label>マンション名</label>
+  <input id="name" placeholder="〇〇マンション">
+
+  <label>物件URL</label>
+  <input id="url" placeholder="https://">
+
+  <div class="rating">
+    <span>家賃</span>
+    <div class="stars" data-id="rent"></div>
+  </div>
+
+  <div class="rating">
+    <span>駅</span>
+    <div class="stars" data-id="station"></div>
+  </div>
+
+  <div class="rating">
+    <span>職場</span>
+    <div class="stars" data-id="work"></div>
+  </div>
+
+  <div class="rating">
+    <span>スーパー</span>
+    <div class="stars" data-id="super"></div>
+  </div>
+
+  <div class="rating">
+    <span>日当たり</span>
+    <div class="stars" data-id="sun"></div>
+  </div>
+
+  <button onclick="generate()">LINE共有文を作成</button>
+</div>
+
+<div class="card">
+  <textarea id="result" placeholder="ここにLINE共有用文章が生成されます"></textarea>
+</div>
+
+</div>
+
+<script>
+const scores = {
+  rent: 0,
+  station: 0,
+  work: 0,
+  super: 0,
+  sun: 0
+};
+
+document.querySelectorAll(".stars").forEach(starBox => {
+  const key = starBox.dataset.id;
+  for(let i=1;i<=5;i++){
+    const span = document.createElement("span");
+    span.textContent = "★";
+    span.className = "star";
+    span.onclick = () => {
+      scores[key] = i;
+      updateStars(starBox, i);
+    };
+    starBox.appendChild(span);
+  }
+});
+
+function updateStars(box, count){
+  [...box.children].forEach((s, i) => {
+    s.classList.toggle("active", i < count);
+  });
+}
+
+function generate(){
+  const avg = (
+    scores.rent +
+    scores.station +
+    scores.work +
+    scores.super +
+    scores.sun
+  ) / 5;
+
+  const text =
+`【賃貸評価】
+🏢 ${name.value}
+🔗 ${url.value}
+
+⭐ 評価（5段階）
+家賃：${scores.rent}
+駅：${scores.station}
+職場：${scores.work}
+スーパー：${scores.super}
+日当たり：${scores.sun}
+
+📊 総合評価：${avg.toFixed(1)} / 5
+
+気になる方いたら共有どうぞ！`;
+
+  result.value = text;
+}
+</script>
+
+</body>
+</html>
